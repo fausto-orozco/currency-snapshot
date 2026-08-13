@@ -1,12 +1,17 @@
 :root {
-  --navy: #12173D;
+  --navy-start: #040e43;
+  --navy-end: #0a146e;
   --card: #FFFFFF;
-  --primary: #4C5FD5;
-  --secondary-bg: #EDEFFB;
+  --primary: #006ce0;
+  --secondary-bg: #f5f9ff;
   --accent: #34C759;
   --text-on-navy: #FFFFFF;
+  /* Lighter than --text-muted so secondary text on the navy background
+     (hero subtitle, context line) still clears contrast requirements —
+     --text-muted's gray is tuned for white card backgrounds, not navy. */
+  --text-on-navy-muted: rgba(255, 255, 255, 0.72);
   --text-on-card: #1A1A2E;
-  --text-muted: #8A8FA3;
+  --text-muted: #5c667b;
 }
 
 * {
@@ -15,7 +20,7 @@
 
 body {
   margin: 0;
-  background: var(--navy);
+  background: linear-gradient(135deg, var(--navy-start), var(--navy-end));
   color: var(--text-on-navy);
   font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -29,7 +34,6 @@ a {
 .topnav {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   padding: 1rem 1.5rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -40,27 +44,6 @@ a {
   text-decoration: none;
 }
 
-.primary-links {
-  display: flex;
-  gap: 1.5rem;
-}
-
-.primary-links a {
-  text-decoration: none;
-  font-weight: 600;
-  opacity: 0.85;
-}
-
-.hamburger {
-  display: none;
-  background: none;
-  border: none;
-  color: var(--text-on-navy);
-  font-size: 1.5rem;
-  cursor: pointer;
-}
-
-.hamburger:focus-visible,
 button:focus-visible,
 input:focus-visible,
 a:focus-visible {
@@ -104,7 +87,7 @@ a:focus-visible {
 }
 
 .hero-subtitle {
-  color: var(--text-muted);
+  color: var(--text-on-navy-muted);
   margin-top: 0;
   margin-bottom: 2rem;
 }
@@ -118,26 +101,11 @@ a:focus-visible {
   text-align: left;
 }
 
-.amount-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  margin-bottom: 1.25rem;
-}
-
-.amount-field label,
-.currency-field label {
+.field-label {
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--text-muted);
-}
-
-.amount-field input {
-  font-family: inherit;
-  font-size: 1.1rem;
-  padding: 0.65rem 0.85rem;
-  border-radius: 10px;
-  border: 1px solid #D9DCEB;
+  display: block;
 }
 
 .currency-row {
@@ -147,7 +115,11 @@ a:focus-visible {
   margin-bottom: 1.5rem;
 }
 
-.currency-field {
+/* Each field is one bordered box holding both the amount (input on the
+   "from" side, computed output on the "to" side) and the currency picker,
+   per the reference layout — replaces the old separate stand-alone amount
+   input above the currency selects. */
+.amount-currency-field {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -155,29 +127,66 @@ a:focus-visible {
   min-width: 0;
 }
 
-.dropdown-label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  display: block;
-}
-
-.currency-dropdown {
-  position: relative;
-}
-
-.dropdown-trigger {
-  width: 100%;
+.amount-currency-inner {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   border: 1px solid #D9DCEB;
   border-radius: 10px;
-  padding: 0.5rem 0.75rem;
+  padding: 0.6rem 0.75rem;
   background: #FBFBFE;
+  min-width: 0;
+}
+
+.amount-input,
+.amount-result {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-on-card);
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amount-input:focus {
+  outline: none;
+}
+
+.amount-result .result-decimals {
+  font-size: 0.7em;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.currency-dropdown {
+  position: relative;
+  flex-shrink: 0;
+  max-width: 48%;
+}
+
+.dropdown-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  border: none;
+  border-left: 1px solid #E4E7F5;
+  background: none;
+  padding: 0.2rem 0.2rem 0.2rem 0.6rem;
+  border-radius: 6px;
   font-family: inherit;
   cursor: pointer;
   text-align: left;
+}
+
+.dropdown-trigger:hover {
+  background: var(--secondary-bg);
 }
 
 .dropdown-trigger .flag {
@@ -189,19 +198,18 @@ a:focus-visible {
 }
 
 .dropdown-code {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 600;
   color: var(--text-on-card);
   flex-shrink: 0;
 }
 
 .dropdown-name {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  flex: 1;
   min-width: 0;
 }
 
@@ -212,9 +220,10 @@ a:focus-visible {
 .dropdown-panel {
   position: absolute;
   top: calc(100% + 0.4rem);
-  left: 0;
   right: 0;
   z-index: 20;
+  width: 300px;
+  max-width: min(320px, calc(100vw - 3rem));
   background: var(--card);
   color: var(--text-on-card);
   border-radius: 12px;
@@ -325,7 +334,7 @@ a:focus-visible {
   color: var(--primary);
   font-size: 1.1rem;
   cursor: pointer;
-  margin-bottom: 0.1rem;
+  margin-bottom: 0.55rem;
 }
 
 .btn {
@@ -352,68 +361,60 @@ a:focus-visible {
   color: var(--primary);
 }
 
-/* ---------- Result ---------- */
+/* ---------- Rate info (inside the card) ---------- */
 
-.result-section {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 0 1.5rem 3rem;
-  text-align: center;
-  /* Brief fade-in when the result appears (this is a fresh page load per
-     the GET-based route design, so the "update" transition plays on load). */
-  animation: fadeIn 400ms ease-in;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.result-figure {
-  color: var(--card);
-  font-size: 2.75rem;
-  font-weight: 600;
-  margin: 0 0 0.5rem;
-}
-
-.result-decimals {
-  color: var(--text-muted);
-  font-size: 1.75rem;
-}
-
-.result-code {
-  font-size: 1.5rem;
-  font-weight: 600;
+.rate-info {
+  border-top: 1px solid #EEF0F8;
+  padding-top: 1rem;
 }
 
 .rate-line {
-  color: var(--card);
-  font-size: 0.95rem;
-  margin: 0 0 0.35rem;
+  color: var(--text-on-card);
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin: 0 0 0.3rem;
 }
 
 .freshness-caption,
 .disclaimer {
   color: var(--text-muted);
-  font-size: 0.8rem;
-  margin: 0 0 0.35rem;
+  font-size: 0.78rem;
+  margin: 0 0 0.3rem;
 }
 
-.context-line {
-  font-weight: 600;
-  margin: 0.75rem 0 0;
+.disclaimer {
+  margin-bottom: 0;
 }
 
 .inline-error {
-  color: #FF8A8A;
+  color: #D92D20;
   font-weight: 600;
   margin: 0;
 }
 
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 /* Replays on every reactive update (class is removed/re-added in JS so the
-   animation restarts, unlike the load-only .result-section fade above). */
+   animation restarts). */
 .fade-update {
   animation: fadeIn 300ms ease-in;
+}
+
+/* ---------- Below the card: context line + chart ---------- */
+
+.below-card {
+  max-width: 720px;
+  margin: 1.5rem auto 0;
+  padding: 0 1.5rem 3rem;
+  text-align: center;
+}
+
+.context-line {
+  font-weight: 600;
+  margin: 0 0 1rem;
 }
 
 .chart-wrap {
@@ -436,30 +437,6 @@ a:focus-visible {
 /* ---------- Mobile ---------- */
 
 @media (max-width: 768px) {
-  .hamburger {
-    display: block;
-  }
-
-  .primary-links {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    background: var(--navy);
-    padding: 1rem 1.5rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .primary-links.open {
-    display: flex;
-  }
-
-  .topnav {
-    position: relative;
-  }
-
   .currency-row {
     flex-direction: column;
     align-items: stretch;
@@ -468,9 +445,19 @@ a:focus-visible {
   .swap-btn {
     align-self: center;
     transform: rotate(90deg);
+    margin-bottom: 0;
   }
 
   .card {
     padding: 1.5rem;
+  }
+
+  .amount-input,
+  .amount-result {
+    font-size: 1.3rem;
+  }
+
+  .dropdown-panel {
+    width: 280px;
   }
 }
