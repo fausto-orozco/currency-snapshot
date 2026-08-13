@@ -1,0 +1,45 @@
+<div class="card">
+  <form action="/convert" method="GET" id="convert-form">
+    <div class="amount-field">
+      <label for="amount">Amount</label>
+      <input type="number" id="amount" name="amount" value="<%= selectedAmount %>" min="0" step="any" required>
+    </div>
+
+    <div class="currency-row">
+      <div class="currency-field">
+        <label for="from">From</label>
+        <div class="select-wrap">
+          <img class="flag" id="from-flag"
+               src="<%= getFlagUrl(selectedFrom) %>"
+               alt="<%= currencies[selectedFrom] || selectedFrom %>">
+          <select id="from" name="from">
+            <% Object.entries(currencies).forEach(([code, name]) => { %>
+              <option value="<%= code %>" data-flag="<%= getFlagUrl(code) %>" <%= code === selectedFrom ? "selected" : "" %>><%= code %> - <%= name %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="swap-btn" id="swap-btn" aria-label="Swap currencies">&#8646;</button>
+
+      <div class="currency-field">
+        <label for="to">To</label>
+        <div class="select-wrap">
+          <img class="flag" id="to-flag"
+               src="<%= getFlagUrl(selectedTo) %>"
+               alt="<%= currencies[selectedTo] || selectedTo %>">
+          <select id="to" name="to">
+            <% Object.entries(currencies).forEach(([code, name]) => { %>
+              <option value="<%= code %>" data-flag="<%= getFlagUrl(code) %>" <%= code === selectedTo ? "selected" : "" %>><%= code %> - <%= name %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="reset" class="btn btn-secondary">Reset</button>
+      <button type="submit" class="btn btn-primary">Convert</button>
+    </div>
+  </form>
+</div>

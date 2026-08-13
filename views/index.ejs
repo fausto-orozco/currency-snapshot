@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Currency Snapshot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <%- include('partials/nav') %>
+
+  <main>
+    <section class="hero">
+      <h1>Currency Snapshot</h1>
+      <p class="hero-subtitle">Live exchange rates with a 30-day trend, at a glance.</p>
+      <%- include('partials/form', { currencies, getFlagUrl, selectedFrom: 'USD', selectedTo: 'EUR', selectedAmount: 1 }) %>
+    </section>
+  </main>
+
+  <script src="/script.js"></script>
+</body>
+</html>

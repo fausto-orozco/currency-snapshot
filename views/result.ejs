@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Currency Snapshot — Result</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <%- include('partials/nav') %>
+
+  <main>
+    <section class="hero">
+      <h1>Currency Snapshot</h1>
+      <%- include('partials/form', { currencies, getFlagUrl, selectedFrom: from, selectedTo: to, selectedAmount: amount }) %>
+    </section>
+
+    <section class="result-section">
+      <p class="result-figure">
+        <span class="result-integer"><%= converted.split(".")[0] %></span><span class="result-decimals">.<%= converted.split(".")[1] %></span>
+        <span class="result-code"><%= to %></span>
+      </p>
+      <p class="result-caption">
+        <%= amount %> <%= from %> at a rate of 1 <%= from %> = <%= rate %> <%= to %> — via Frankfurter (ECB reference rates)
+      </p>
+
+      <% if (contextLine) { %>
+        <p class="context-line"><%= contextLine %></p>
+      <% } %>
+
+      <% if (chartPoints && chartPoints.length > 0) { %>
+        <div class="chart-wrap">
+          <canvas id="trendChart" width="600" height="200" role="img" aria-label="30-day trend chart for <%= from %> to <%= to %>"></canvas>
+        </div>
+      <% } %>
+    </section>
+  </main>
+
+  <script src="/script.js"></script>
+  <% if (chartPoints && chartPoints.length > 0) { %>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+      // chartPoints comes from the server as an array of { date, rate }.
+      // We only reach this branch when there's at least one point; the
+      // <10-point contextual line rule is a separate check (step 6).
+      const chartPoints = <%- JSON.stringify(chartPoints.map(p => ({ date: p.date, rate: p.rate }))) %>;
+
+      new Chart(document.getElementById("trendChart"), {
+        type: "line",
+        data: {
+          labels: chartPoints.map((p) => p.date),
+          datasets: [{
+            label: "<%= from %>/<%= to %>",
+            data: chartPoints.map((p) => p.rate),
+            borderColor: "#34C759",
+            backgroundColor: "rgba(52, 199, 89, 0.1)",
+            fill: true,
+            tension: 0.3,
+            pointRadius: 0,
+            borderWidth: 2,
+          }],
+        },
+        options: {
+          plugins: { legend: { display: false } },
+          scales: { x: { display: false }, y: { display: false } },
+        },
+      });
+    </script>
+  <% } %>
+</body>
+</html>
