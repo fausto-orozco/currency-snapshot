@@ -1,7 +1,5 @@
 const express = require("express");
 const convertRouter = require("./routes/convert");
-const { getCurrencies } = require("./lib/fetchRates");
-const { getFlagUrl } = require("./lib/flags");
 
 const app = express();
 
@@ -13,17 +11,8 @@ app.set("view engine", "ejs");
 app.set("views", "./views");
 app.use(express.static("public"));
 
-app.get("/", async (req, res) => {
-  try {
-    const currencies = await getCurrencies();
-    res.render("index", { currencies, getFlagUrl });
-  } catch (err) {
-    res.status(502).render("error", {
-      message: "Could not load the currency list. Please try again.",
-    });
-  }
-});
-
+// "/" and "/convert" both render the same reactive converter page — see
+// routes/convert.js for why they share one handler.
 app.use(convertRouter);
 
 // Catch-all for unknown routes, and a final safety net for anything that
