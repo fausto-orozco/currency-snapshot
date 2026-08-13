@@ -13,12 +13,41 @@
 
   <main>
     <section class="hero">
-      <h1>Currency Snapshot</h1>
-      <p class="hero-subtitle">Live exchange rates with a 30-day trend, at a glance.</p>
-      <%- include('partials/form', { currencies, getFlagUrl, selectedFrom: 'USD', selectedTo: 'EUR', selectedAmount: 1 }) %>
+      <h1 id="hero-heading"><%= heading %></h1>
+      <p class="hero-subtitle">Currency Snapshot currency converter</p>
+
+      <%- include('partials/form', { currencies, getFlagUrl, selectedFrom: from, selectedTo: to, selectedAmount: amount }) %>
+
+      <div class="result-section" id="result-section" data-error="<%= error ? 'true' : 'false' %>">
+        <% if (error) { %>
+          <p class="inline-error" id="inline-error" role="alert"><%= error %></p>
+        <% } else { %>
+          <p class="result-figure" id="result-figure">
+            <span class="result-integer" id="result-integer"><%= converted.split(".")[0] %></span><span class="result-decimals" id="result-decimals">.<%= converted.split(".")[1] %></span>
+            <span class="result-code" id="result-code"><%= to %></span>
+          </p>
+          <p class="rate-line" id="rate-line">1.00 <%= from %> = <%= rate %> <%= to %></p>
+          <p class="freshness-caption" id="freshness-caption">Rate as of <%= timestamp %></p>
+          <p class="disclaimer">Rates provided by Frankfurter (European Central Bank reference rates). For informational purposes only.</p>
+          <% if (contextLine) { %>
+            <p class="context-line" id="context-line"><%= contextLine %></p>
+          <% } %>
+        <% } %>
+      </div>
+
+      <div class="chart-wrap" id="chart-wrap" <% if (!chartPoints || chartPoints.length === 0) { %>style="display:none;"<% } %>>
+        <canvas id="trendChart" width="600" height="200" role="img" aria-label="30-day trend chart for <%= from %> to <%= to %>"></canvas>
+      </div>
     </section>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    // Handed off to script.js so the reactive-update path can reuse the
+    // same chart-rendering function instead of duplicating Chart.js setup
+    // for the initial server-rendered load vs. later fetch()-driven updates.
+    window.__initialChartPoints = <%- chartPoints ? JSON.stringify(chartPoints.map(p => ({ date: p.date, rate: p.rate }))) : 'null' %>;
+  </script>
   <script src="/script.js"></script>
 </body>
 </html>
