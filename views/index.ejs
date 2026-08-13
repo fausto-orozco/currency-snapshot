@@ -48,6 +48,7 @@
     // for the initial server-rendered load vs. later fetch()-driven updates.
     window.__initialChartPoints = <%- chartPoints ? JSON.stringify(chartPoints.map(p => ({ date: p.date, rate: p.rate }))) : 'null' %>;
   </script>
+  <script src="/dropdown.js"></script>
   <script src="/script.js"></script>
 </body>
 </html>

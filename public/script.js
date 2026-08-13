@@ -8,38 +8,33 @@ if (hamburger && primaryLinks) {
   });
 }
 
-// Keep each currency select's flag preview in sync with the chosen option.
-function syncFlag(selectEl, flagImgEl) {
-  if (!selectEl || !flagImgEl) return;
-  const option = selectEl.options[selectEl.selectedIndex];
-  if (option && option.dataset.flag) {
-    flagImgEl.src = option.dataset.flag;
-    flagImgEl.alt = option.textContent.replace(/^[A-Z]{3} - /, "");
-  }
-}
-
 const amountInput = document.getElementById("amount");
+// The dropdown component (dropdown.js) owns its own DOM/rendering; these
+// hidden inputs are just the plain value source it updates, same contract
+// a native <select> used to provide.
 const fromSelect = document.getElementById("from");
 const toSelect = document.getElementById("to");
-const fromFlag = document.getElementById("from-flag");
-const toFlag = document.getElementById("to-flag");
 const resultSection = document.getElementById("result-section");
 const heroHeading = document.getElementById("hero-heading");
 const chartWrap = document.getElementById("chart-wrap");
 
-if (fromSelect) fromSelect.addEventListener("change", () => { syncFlag(fromSelect, fromFlag); scheduleUpdate(true); });
-if (toSelect) toSelect.addEventListener("change", () => { syncFlag(toSelect, toFlag); scheduleUpdate(true); });
+// Guard for pages (e.g. error.ejs) that don't render the dropdown markup
+// and therefore never load dropdown.js.
+const fromDropdown = typeof initCurrencyDropdown === "function" ? initCurrencyDropdown("from") : null;
+const toDropdown = typeof initCurrencyDropdown === "function" ? initCurrencyDropdown("to") : null;
 
-// Swap the "from" and "to" selections, then trigger an immediate update —
-// a swap is a deliberate action, not something to debounce.
+if (fromSelect) fromSelect.addEventListener("change", () => scheduleUpdate(true));
+if (toSelect) toSelect.addEventListener("change", () => scheduleUpdate(true));
+
+// Swap the "from" and "to" selections, then trigger a single immediate
+// update — a swap is a deliberate action, not something to debounce.
 const swapBtn = document.getElementById("swap-btn");
-if (swapBtn && fromSelect && toSelect) {
+if (swapBtn && fromDropdown && toDropdown) {
   swapBtn.addEventListener("click", () => {
-    const temp = fromSelect.value;
-    fromSelect.value = toSelect.value;
-    toSelect.value = temp;
-    syncFlag(fromSelect, fromFlag);
-    syncFlag(toSelect, toFlag);
+    const oldFrom = fromDropdown.getValue();
+    const oldTo = toDropdown.getValue();
+    fromDropdown.setValue(oldTo);
+    toDropdown.setValue(oldFrom);
     scheduleUpdate(true);
   });
 }
