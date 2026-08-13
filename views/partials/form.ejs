@@ -7,34 +7,48 @@
 
     <div class="currency-row">
       <div class="currency-field">
-        <label for="from">From</label>
-        <div class="select-wrap">
-          <img class="flag" id="from-flag"
-               src="<%= getFlagUrl(selectedFrom) %>"
-               alt="<%= currencies[selectedFrom] || selectedFrom %>">
-          <select id="from" name="from">
-            <% Object.entries(currencies).forEach(([code, name]) => { %>
-              <option value="<%= code %>" data-flag="<%= getFlagUrl(code) %>" <%= code === selectedFrom ? "selected" : "" %>><%= code %> - <%= name %></option>
-            <% }) %>
-          </select>
+        <span class="dropdown-label" id="from-label">From</span>
+        <div class="currency-dropdown" data-field="from">
+          <button type="button" class="dropdown-trigger" id="from-trigger"
+                  aria-haspopup="listbox" aria-expanded="false" aria-controls="from-panel" aria-labelledby="from-label">
+            <img class="flag dropdown-flag" id="from-flag" src="<%= getFlagUrl(selectedFrom) %>" alt="<%= currencies[selectedFrom] || selectedFrom %>">
+            <span class="dropdown-code" id="from-code"><%= selectedFrom %></span>
+            <span class="dropdown-name" id="from-name"><%= currencies[selectedFrom] || selectedFrom %></span>
+            <svg class="chevron" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" stroke="#8A8FA3" stroke-width="1.5" fill="none"/></svg>
+          </button>
+          <input type="hidden" id="from" name="from" value="<%= selectedFrom %>">
+          <div class="dropdown-panel" id="from-panel" role="listbox" aria-label="Choose the from currency" hidden>
+            <input type="text" class="dropdown-search" placeholder="Search currency" aria-label="Search currencies" autocomplete="off">
+            <div class="dropdown-list"></div>
+          </div>
         </div>
       </div>
 
       <button type="button" class="swap-btn" id="swap-btn" aria-label="Swap currencies">&#8646;</button>
 
       <div class="currency-field">
-        <label for="to">To</label>
-        <div class="select-wrap">
-          <img class="flag" id="to-flag"
-               src="<%= getFlagUrl(selectedTo) %>"
-               alt="<%= currencies[selectedTo] || selectedTo %>">
-          <select id="to" name="to">
-            <% Object.entries(currencies).forEach(([code, name]) => { %>
-              <option value="<%= code %>" data-flag="<%= getFlagUrl(code) %>" <%= code === selectedTo ? "selected" : "" %>><%= code %> - <%= name %></option>
-            <% }) %>
-          </select>
+        <span class="dropdown-label" id="to-label">To</span>
+        <div class="currency-dropdown" data-field="to">
+          <button type="button" class="dropdown-trigger" id="to-trigger"
+                  aria-haspopup="listbox" aria-expanded="false" aria-controls="to-panel" aria-labelledby="to-label">
+            <img class="flag dropdown-flag" id="to-flag" src="<%= getFlagUrl(selectedTo) %>" alt="<%= currencies[selectedTo] || selectedTo %>">
+            <span class="dropdown-code" id="to-code"><%= selectedTo %></span>
+            <span class="dropdown-name" id="to-name"><%= currencies[selectedTo] || selectedTo %></span>
+            <svg class="chevron" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" stroke="#8A8FA3" stroke-width="1.5" fill="none"/></svg>
+          </button>
+          <input type="hidden" id="to" name="to" value="<%= selectedTo %>">
+          <div class="dropdown-panel" id="to-panel" role="listbox" aria-label="Choose the to currency" hidden>
+            <input type="text" class="dropdown-search" placeholder="Search currency" aria-label="Search currencies" autocomplete="off">
+            <div class="dropdown-list"></div>
+          </div>
         </div>
       </div>
     </div>
   </form>
 </div>
+
+<script>
+  // Embedded once here (form.ejs is only included once per page) so
+  // dropdown.js doesn't need a separate request for the currency list.
+  window.__currencies = <%- JSON.stringify(currencies) %>;
+</script>

@@ -62,7 +62,6 @@ a {
 
 .hamburger:focus-visible,
 button:focus-visible,
-select:focus-visible,
 input:focus-visible,
 a:focus-visible {
   outline: 2px solid var(--accent);
@@ -156,7 +155,19 @@ a:focus-visible {
   min-width: 0;
 }
 
-.select-wrap {
+.dropdown-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  display: block;
+}
+
+.currency-dropdown {
+  position: relative;
+}
+
+.dropdown-trigger {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -164,14 +175,12 @@ a:focus-visible {
   border-radius: 10px;
   padding: 0.5rem 0.75rem;
   background: #FBFBFE;
-  /* Custom chevron via background image, since native <select> arrows
-     can't be styled consistently across browsers. */
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%238A8FA3' stroke-width='1.5' fill='none' fill-rule='evenodd'/></svg>");
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
 }
 
-.select-wrap .flag {
+.dropdown-trigger .flag {
   width: 22px;
   height: 16px;
   border-radius: 2px;
@@ -179,16 +188,131 @@ a:focus-visible {
   flex-shrink: 0;
 }
 
-.select-wrap select {
+.dropdown-code {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-on-card);
+  flex-shrink: 0;
+}
+
+.dropdown-name {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   flex: 1;
   min-width: 0;
-  border: none;
-  background: transparent;
-  font-family: inherit;
-  font-size: 0.95rem;
+}
+
+.dropdown-trigger .chevron {
+  flex-shrink: 0;
+}
+
+.dropdown-panel {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: var(--card);
   color: var(--text-on-card);
-  appearance: none;
-  padding-right: 1rem;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  border: 1px solid #E4E7F5;
+  padding: 0.6rem;
+  /* Fits ~7 rows before scrolling; keeps the popup from towering over a
+     short viewport while still showing enough of the list at a glance. */
+  max-height: 320px;
+  flex-direction: column;
+}
+
+/* The [hidden] attribute is how dropdown.js opens/closes the panel; without
+   this rule, the `display: flex` above would win over the browser's default
+   `[hidden] { display: none }` and the panel would stay visible always. */
+.dropdown-panel:not([hidden]) {
+  display: flex;
+}
+
+.dropdown-search {
+  font-family: inherit;
+  font-size: 0.9rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid #D9DCEB;
+  margin-bottom: 0.5rem;
+  flex-shrink: 0;
+}
+
+.dropdown-list {
+  overflow-y: auto;
+}
+
+.dropdown-section-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  padding: 0.5rem 0.5rem 0.25rem;
+}
+
+.dropdown-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem;
+  border: none;
+  background: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--text-on-card);
+  text-align: left;
+  cursor: pointer;
+}
+
+.dropdown-row .flag {
+  width: 22px;
+  height: 16px;
+  border-radius: 2px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.dropdown-row-code {
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.dropdown-row-name {
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.dropdown-check {
+  flex-shrink: 0;
+}
+
+.dropdown-row:hover,
+.dropdown-row.active {
+  background: var(--secondary-bg);
+}
+
+.dropdown-row.selected {
+  font-weight: 700;
+}
+
+.dropdown-empty {
+  padding: 0.75rem 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin: 0;
 }
 
 .swap-btn {
