@@ -25,6 +25,17 @@
       <div class="below-card" id="below-card">
         <p class="context-line" id="context-line" <% if (!contextLine) { %>style="display:none;"<% } %>><%= contextLine || "" %></p>
         <div class="chart-wrap" id="chart-wrap" <% if (!chartPoints || chartPoints.length === 0) { %>style="display:none;"<% } %>>
+          <div class="chart-header">
+            <div class="chart-header-left">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span class="chart-current-rate" id="chart-current-rate"><% if (!error) { %>1 <%= from %> = <%= rate %> <%= to %><% } %></span>
+              <span class="chart-timestamp" id="chart-timestamp"><%= error ? "" : timestamp %></span>
+            </div>
+            <div class="chart-header-right">
+              <span class="chart-pair-label" id="chart-pair-label"><%= from %> to <%= to %> Chart</span>
+              <span class="chart-change<%= percentChange !== null && percentChange < 0 ? " negative" : " positive" %>" id="chart-change"><% if (percentChange !== null) { %><%= (percentChange >= 0 ? "+" : "") + percentChange.toFixed(2) %>% (30D)<% } %></span>
+            </div>
+          </div>
           <canvas id="trendChart" width="600" height="200" role="img" aria-label="30-day trend chart for <%= from %> to <%= to %>"></canvas>
         </div>
       </div>
