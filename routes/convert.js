@@ -27,6 +27,17 @@ function buildContextLine(pair, rate, points) {
   return `${pair} is near the ${direction} end of its recent range.`;
 }
 
+// Percent change across the 30-day chart window (first point vs. last).
+// Derived from the chartPoints we already fetched for the trend chart —
+// no separate request needed for the header's "+2.14% (30D)" figure.
+function buildPercentChange(points) {
+  if (!points || points.length < 2) return null;
+  const first = points[0].rate;
+  const last = points[points.length - 1].rate;
+  if (!first) return null;
+  return ((last - first) / first) * 100;
+}
+
 // Turns a raw axios error into a message a user can actually act on,
 // instead of a generic "something went wrong" for every failure mode.
 function describeApiError(err) {
@@ -97,6 +108,7 @@ function sendSuccess(res, wantsJson, currencies, payload) {
       chartData: payload.chartPoints,
       contextLine: payload.contextLine,
       heading: payload.heading,
+      percentChange: payload.percentChange,
     });
   }
   res.render("index", { currencies, getFlagUrl, error: null, ...payload });
@@ -121,6 +133,7 @@ function sendSoftError(res, wantsJson, status, message, currencies, { from, to, 
     timestamp: null,
     chartPoints: null,
     contextLine: null,
+    percentChange: null,
     heading: "Currency Snapshot",
     error: message,
   });
@@ -177,6 +190,7 @@ router.get(["/", "/convert"], async (req, res) => {
       timestamp: formatTimestamp(new Date()),
       chartPoints: null,
       contextLine: null,
+      percentChange: null,
       heading: buildHeading(parsedAmount, from, to, currencies),
     });
   }
@@ -206,6 +220,7 @@ router.get(["/", "/convert"], async (req, res) => {
       timestamp: formatTimestamp(new Date()),
       chartPoints,
       contextLine,
+      percentChange: buildPercentChange(chartPoints),
       heading: buildHeading(parsedAmount, from, to, currencies),
     });
   } catch (err) {

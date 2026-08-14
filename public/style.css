@@ -424,6 +424,73 @@ a:focus-visible {
   padding: 1rem;
 }
 
+.chart-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+  text-align: left;
+}
+
+.chart-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.chart-header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+  animation: livePulse 2s ease-out infinite;
+}
+
+@keyframes livePulse {
+  0% { box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.55); }
+  70% { box-shadow: 0 0 0 7px rgba(52, 199, 89, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 199, 89, 0); }
+}
+
+.chart-current-rate {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.chart-timestamp {
+  color: var(--text-on-navy-muted);
+  font-size: 0.78rem;
+}
+
+.chart-pair-label {
+  font-size: 0.85rem;
+  color: var(--text-on-navy-muted);
+}
+
+.chart-change {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.chart-change.positive {
+  color: var(--accent);
+}
+
+.chart-change.negative {
+  color: #ff8a8a;
+}
+
 /* ---------- Error page ---------- */
 
 .error-card {

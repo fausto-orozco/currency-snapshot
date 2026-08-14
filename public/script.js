@@ -9,6 +9,10 @@ const rateInfo = document.getElementById("rate-info");
 const contextLineEl = document.getElementById("context-line");
 const heroHeading = document.getElementById("hero-heading");
 const chartWrap = document.getElementById("chart-wrap");
+const chartCurrentRateEl = document.getElementById("chart-current-rate");
+const chartTimestampEl = document.getElementById("chart-timestamp");
+const chartPairLabelEl = document.getElementById("chart-pair-label");
+const chartChangeEl = document.getElementById("chart-change");
 
 // Guard for pages (e.g. error.ejs) that don't render the dropdown markup
 // and therefore never load dropdown.js.
@@ -65,8 +69,18 @@ function renderChart(points) {
       labels,
       datasets: [{
         data,
-        borderColor: "#34C759",
-        backgroundColor: "rgba(52, 199, 89, 0.1)",
+        borderColor: "#006ce0",
+        // Scriptable function (recomputed on each render/resize) rather
+        // than a fixed gradient object, so the fill still looks right
+        // after a viewport resize changes the chart's pixel height.
+        backgroundColor: (context) => {
+          const { ctx, chartArea } = context.chart;
+          if (!chartArea) return null;
+          const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+          gradient.addColorStop(0, "#d0e4ff");
+          gradient.addColorStop(1, "rgba(208, 228, 255, 0)");
+          return gradient;
+        },
         fill: true,
         tension: 0.3,
         pointRadius: 0,
@@ -75,9 +89,37 @@ function renderChart(points) {
     },
     options: {
       plugins: { legend: { display: false } },
-      scales: { x: { display: false }, y: { display: false } },
+      // Right-side padding keeps the line from ever touching the axis
+      // label column — the reference chart's line runs right up against
+      // its labels at the right edge, which we're deliberately not
+      // replicating.
+      layout: { padding: { top: 4, right: 6, bottom: 0, left: 0 } },
+      scales: {
+        x: { display: false },
+        y: {
+          position: "right",
+          grid: { color: "rgba(255, 255, 255, 0.08)" },
+          ticks: { color: "rgba(255, 255, 255, 0.55)", font: { size: 10 }, maxTicksLimit: 5, padding: 8 },
+        },
+      },
     },
   });
+}
+
+function renderChartHeader(from, to, rate, timestamp, percentChange) {
+  if (chartCurrentRateEl) chartCurrentRateEl.textContent = `1 ${from} = ${rate} ${to}`;
+  if (chartTimestampEl) chartTimestampEl.textContent = timestamp;
+  if (chartPairLabelEl) chartPairLabelEl.textContent = `${from} to ${to} Chart`;
+  if (chartChangeEl) {
+    if (percentChange === null || percentChange === undefined) {
+      chartChangeEl.textContent = "";
+    } else {
+      const sign = percentChange >= 0 ? "+" : "";
+      chartChangeEl.textContent = `${sign}${percentChange.toFixed(2)}% (30D)`;
+      chartChangeEl.classList.toggle("negative", percentChange < 0);
+      chartChangeEl.classList.toggle("positive", percentChange >= 0);
+    }
+  }
 }
 
 // Render the chart from the data the server already embedded in the page,
@@ -137,6 +179,9 @@ function renderError(message) {
     contextLineEl.textContent = "";
     contextLineEl.style.display = "none";
   }
+  // Covers both server-side errors and the client-only validation
+  // short-circuit below — neither should leave a stale chart on screen.
+  renderChart(null);
 }
 
 let debounceTimer = null;
@@ -187,11 +232,11 @@ async function fetchAndUpdate() {
     if (seq !== requestSeq) return; // superseded by a newer request
     if (!res.ok) {
       renderError(data.error || "Something went wrong. Please try again.");
-      renderChart(null);
       return;
     }
     renderResult(data, to, from);
     renderChart(data.chartData ? data.chartData.map((p) => ({ date: p.date, rate: p.rate })) : null);
+    renderChartHeader(from, to, data.rate, data.timestamp, data.percentChange);
     if (heroHeading && data.heading) heroHeading.textContent = data.heading;
   } catch (err) {
     if (seq !== requestSeq) return;
