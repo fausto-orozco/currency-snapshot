@@ -1,29 +1,37 @@
 # Currency Snapshot
 
-A simple, well-designed currency converter built for a web dev bootcamp
-capstone. Convert between currencies with live rates, see a 30-day trend
-chart for the pair, and get a one-line note on where today's rate sits
-relative to its recent range.
+A currency converter built for a web dev bootcamp capstone, styled after
+xe.com's converter. Convert between currencies with live rates that update
+as you type, browse a searchable currency picker with real flag icons, see
+a 30-day trend chart for the pair, and get a one-line note on where today's
+rate sits relative to its recent range.
 
 Built with Express/Node.js on the server, calling the free
 [Frankfurter API](https://frankfurter.dev) via Axios — no API key required.
 
 ## Features
 
-- Convert any amount between currencies with dropdowns showing full currency
-  names (and small flag icons)
-- A 30-day trend chart for the selected pair (Chart.js)
+- Reactive conversion — typing an amount or picking a currency updates the
+  result, rate, chart, and heading in place, no button click or page reload
+- Custom searchable currency dropdown: search matches both code and name
+  (e.g. "peso" surfaces every peso currency), Popular/All sections, real
+  flag images (no emoji), full keyboard support
+- A 30-day trend chart (Chart.js) with a live-updating header: current rate,
+  freshness timestamp with a pulsing status dot, and the pair's percent
+  change over the window (colored green/red)
 - A contextual line comparing today's rate to its recent average, e.g.
   "USD/MXN is near the low end of its recent range"
-- Graceful error handling for invalid pairs, invalid amounts, API
-  timeouts/failures, and thin historical data
+- Graceful, inline error handling for invalid pairs, invalid amounts, API
+  timeouts/failures, rate limiting, and thin historical data
 - Conversions are shareable via URL (`GET /convert?from=USD&to=MXN&amount=100`)
+  and that URL renders a full, pre-filled page with no JS required
 - Responsive layout — works on desktop and mobile
 
 ## Tech stack
 
 - Node.js + Express
 - EJS templates, vanilla CSS (no frontend framework, no build step)
+- Plus Jakarta Sans (Google Fonts CDN)
 - Axios for server-side API calls
 - Chart.js via CDN for the trend chart
 
@@ -63,19 +71,22 @@ as-is on Render, Railway, or any similar Node hosting platform:
 
 ```
 currency-snapshot/
-├── index.js              # app entry point, static route + middleware
+├── index.js              # app entry point, static middleware, mounts the router
 ├── routes/
-│   └── convert.js        # GET /convert — conversion, chart data, error handling
+│   └── convert.js        # GET /, /convert — conversion, chart data, dual HTML/JSON response, error handling
 ├── lib/
 │   ├── fetchRates.js     # all Frankfurter API calls + currency list caching
 │   └── flags.js          # currency code -> flag icon URL mapping
 ├── views/                # EJS templates
-├── public/                # static CSS/JS
+├── public/
+│   ├── style.css
+│   ├── script.js         # reactive conversion: debounced fetch, DOM updates, chart, URL sync
+│   └── dropdown.js       # searchable currency dropdown component
 └── scripts/spike.js       # standalone script used to confirm the Frankfurter API's real response shapes
 ```
 
 ## Scope
 
-This is a v1 capstone project. Out of scope by design: user accounts,
+This is a bootcamp capstone project. Out of scope by design: user accounts,
 saved conversion history, and statistics beyond the single
-average-comparison line. See `CLAUDE.md` for the full project brief.
+average-comparison line and 30-day percent change.
