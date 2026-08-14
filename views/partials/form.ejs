@@ -1,48 +1,64 @@
 <div class="card">
   <form action="/convert" method="GET" id="convert-form">
-    <div class="amount-field">
-      <label for="amount">Amount</label>
-      <input type="number" id="amount" name="amount" value="<%= selectedAmount %>" min="0" step="any" required>
-    </div>
-
     <div class="currency-row">
-      <div class="currency-field">
-        <span class="dropdown-label" id="from-label">From</span>
-        <div class="currency-dropdown" data-field="from">
-          <button type="button" class="dropdown-trigger" id="from-trigger"
-                  aria-haspopup="listbox" aria-expanded="false" aria-controls="from-panel" aria-labelledby="from-label">
-            <img class="flag dropdown-flag" id="from-flag" src="<%= getFlagUrl(selectedFrom) %>" alt="<%= currencies[selectedFrom] || selectedFrom %>">
-            <span class="dropdown-code" id="from-code"><%= selectedFrom %></span>
-            <span class="dropdown-name" id="from-name"><%= currencies[selectedFrom] || selectedFrom %></span>
-            <svg class="chevron" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" stroke="#8A8FA3" stroke-width="1.5" fill="none"/></svg>
-          </button>
-          <input type="hidden" id="from" name="from" value="<%= selectedFrom %>">
-          <div class="dropdown-panel" id="from-panel" role="listbox" aria-label="Choose the from currency" hidden>
-            <input type="text" class="dropdown-search" placeholder="Search currency" aria-label="Search currencies" autocomplete="off">
-            <div class="dropdown-list"></div>
+      <div class="amount-currency-field" id="from-field">
+        <label for="amount" class="field-label">Amount</label>
+        <div class="amount-currency-inner">
+          <input type="number" id="amount" name="amount" class="amount-input"
+                 value="<%= selectedAmount %>" min="0" step="any" required aria-label="Amount to convert">
+          <div class="currency-dropdown" data-field="from">
+            <button type="button" class="dropdown-trigger" id="from-trigger"
+                    aria-haspopup="listbox" aria-expanded="false" aria-controls="from-panel"
+                    aria-label="From currency: <%= currencies[selectedFrom] || selectedFrom %>">
+              <img class="flag dropdown-flag" id="from-flag" src="<%= getFlagUrl(selectedFrom) %>" alt="<%= currencies[selectedFrom] || selectedFrom %>">
+              <span class="dropdown-code" id="from-code"><%= selectedFrom %></span>
+              <span class="dropdown-name" id="from-name"><%= currencies[selectedFrom] || selectedFrom %></span>
+              <svg class="chevron" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" stroke="#8A8FA3" stroke-width="1.5" fill="none"/></svg>
+            </button>
+            <input type="hidden" id="from" name="from" value="<%= selectedFrom %>">
+            <div class="dropdown-panel" id="from-panel" role="listbox" aria-label="Choose the from currency" hidden>
+              <input type="text" class="dropdown-search" placeholder="Search currency" aria-label="Search currencies" autocomplete="off">
+              <div class="dropdown-list"></div>
+            </div>
           </div>
         </div>
       </div>
 
       <button type="button" class="swap-btn" id="swap-btn" aria-label="Swap currencies">&#8646;</button>
 
-      <div class="currency-field">
-        <span class="dropdown-label" id="to-label">To</span>
-        <div class="currency-dropdown" data-field="to">
-          <button type="button" class="dropdown-trigger" id="to-trigger"
-                  aria-haspopup="listbox" aria-expanded="false" aria-controls="to-panel" aria-labelledby="to-label">
-            <img class="flag dropdown-flag" id="to-flag" src="<%= getFlagUrl(selectedTo) %>" alt="<%= currencies[selectedTo] || selectedTo %>">
-            <span class="dropdown-code" id="to-code"><%= selectedTo %></span>
-            <span class="dropdown-name" id="to-name"><%= currencies[selectedTo] || selectedTo %></span>
-            <svg class="chevron" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" stroke="#8A8FA3" stroke-width="1.5" fill="none"/></svg>
-          </button>
-          <input type="hidden" id="to" name="to" value="<%= selectedTo %>">
-          <div class="dropdown-panel" id="to-panel" role="listbox" aria-label="Choose the to currency" hidden>
-            <input type="text" class="dropdown-search" placeholder="Search currency" aria-label="Search currencies" autocomplete="off">
-            <div class="dropdown-list"></div>
+      <div class="amount-currency-field" id="to-field">
+        <span class="field-label" id="to-field-label">Converted amount</span>
+        <div class="amount-currency-inner">
+          <output class="amount-result" id="result-amount" aria-live="polite" aria-labelledby="to-field-label">
+            <% if (!error) { %><span class="result-integer"><%= converted.split(".")[0] %></span><span class="result-decimals">.<%= converted.split(".")[1] %></span><% } else { %>&mdash;<% } %>
+          </output>
+          <div class="currency-dropdown" data-field="to">
+            <button type="button" class="dropdown-trigger" id="to-trigger"
+                    aria-haspopup="listbox" aria-expanded="false" aria-controls="to-panel"
+                    aria-label="To currency: <%= currencies[selectedTo] || selectedTo %>">
+              <img class="flag dropdown-flag" id="to-flag" src="<%= getFlagUrl(selectedTo) %>" alt="<%= currencies[selectedTo] || selectedTo %>">
+              <span class="dropdown-code" id="to-code"><%= selectedTo %></span>
+              <span class="dropdown-name" id="to-name"><%= currencies[selectedTo] || selectedTo %></span>
+              <svg class="chevron" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" stroke="#8A8FA3" stroke-width="1.5" fill="none"/></svg>
+            </button>
+            <input type="hidden" id="to" name="to" value="<%= selectedTo %>">
+            <div class="dropdown-panel" id="to-panel" role="listbox" aria-label="Choose the to currency" hidden>
+              <input type="text" class="dropdown-search" placeholder="Search currency" aria-label="Search currencies" autocomplete="off">
+              <div class="dropdown-list"></div>
+            </div>
           </div>
         </div>
       </div>
+    </div>
+
+    <div class="rate-info" id="rate-info" data-error="<%= error ? 'true' : 'false' %>">
+      <% if (error) { %>
+        <p class="inline-error" id="inline-error" role="alert"><%= error %></p>
+      <% } else { %>
+        <p class="rate-line" id="rate-line">1.00 <%= selectedFrom %> = <%= rate %> <%= selectedTo %></p>
+        <p class="freshness-caption" id="freshness-caption">Rate as of <%= timestamp %></p>
+        <p class="disclaimer">Rates provided by Frankfurter (European Central Bank reference rates). For informational purposes only.</p>
+      <% } %>
     </div>
   </form>
 </div>

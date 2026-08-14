@@ -1,20 +1,12 @@
-// Mobile nav toggle
-const hamburger = document.getElementById("hamburger-toggle");
-const primaryLinks = document.getElementById("primary-links");
-if (hamburger && primaryLinks) {
-  hamburger.addEventListener("click", () => {
-    const isOpen = primaryLinks.classList.toggle("open");
-    hamburger.setAttribute("aria-expanded", String(isOpen));
-  });
-}
-
 const amountInput = document.getElementById("amount");
 // The dropdown component (dropdown.js) owns its own DOM/rendering; these
 // hidden inputs are just the plain value source it updates, same contract
 // a native <select> used to provide.
 const fromSelect = document.getElementById("from");
 const toSelect = document.getElementById("to");
-const resultSection = document.getElementById("result-section");
+const resultAmountEl = document.getElementById("result-amount");
+const rateInfo = document.getElementById("rate-info");
+const contextLineEl = document.getElementById("context-line");
 const heroHeading = document.getElementById("hero-heading");
 const chartWrap = document.getElementById("chart-wrap");
 
@@ -113,29 +105,38 @@ function clientAmountError(amount) {
 }
 
 function renderResult(data, to, from) {
-  if (!resultSection) return;
-  const [intPart, decPart] = String(data.result).split(".");
-  resultSection.dataset.error = "false";
-  resultSection.innerHTML = `
-    <p class="result-figure" id="result-figure">
-      <span class="result-integer" id="result-integer">${intPart}</span><span class="result-decimals" id="result-decimals">.${decPart || "00"}</span>
-      <span class="result-code" id="result-code">${to}</span>
-    </p>
-    <p class="rate-line" id="rate-line">1.00 ${from} = ${data.rate} ${to}</p>
-    <p class="freshness-caption" id="freshness-caption">Rate as of ${data.timestamp}</p>
-    <p class="disclaimer">Rates provided by Frankfurter (European Central Bank reference rates). For informational purposes only.</p>
-    ${data.contextLine ? `<p class="context-line" id="context-line">${data.contextLine}</p>` : ""}
-  `;
-  // Brief fade so the updated figure doesn't just snap to the new value.
-  resultSection.classList.remove("fade-update");
-  void resultSection.offsetWidth;
-  resultSection.classList.add("fade-update");
+  if (resultAmountEl) {
+    const [intPart, decPart] = String(data.result).split(".");
+    resultAmountEl.innerHTML = `<span class="result-integer">${intPart}</span><span class="result-decimals">.${decPart || "00"}</span>`;
+    // Brief fade so the updated figure doesn't just snap to the new value.
+    resultAmountEl.classList.remove("fade-update");
+    void resultAmountEl.offsetWidth;
+    resultAmountEl.classList.add("fade-update");
+  }
+  if (rateInfo) {
+    rateInfo.dataset.error = "false";
+    rateInfo.innerHTML = `
+      <p class="rate-line" id="rate-line">1.00 ${from} = ${data.rate} ${to}</p>
+      <p class="freshness-caption" id="freshness-caption">Rate as of ${data.timestamp}</p>
+      <p class="disclaimer">Rates provided by Frankfurter (European Central Bank reference rates). For informational purposes only.</p>
+    `;
+  }
+  if (contextLineEl) {
+    contextLineEl.textContent = data.contextLine || "";
+    contextLineEl.style.display = data.contextLine ? "" : "none";
+  }
 }
 
 function renderError(message) {
-  if (!resultSection) return;
-  resultSection.dataset.error = "true";
-  resultSection.innerHTML = `<p class="inline-error" id="inline-error" role="alert">${message}</p>`;
+  if (resultAmountEl) resultAmountEl.textContent = "—";
+  if (rateInfo) {
+    rateInfo.dataset.error = "true";
+    rateInfo.innerHTML = `<p class="inline-error" id="inline-error" role="alert">${message}</p>`;
+  }
+  if (contextLineEl) {
+    contextLineEl.textContent = "";
+    contextLineEl.style.display = "none";
+  }
 }
 
 let debounceTimer = null;
